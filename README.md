@@ -14,7 +14,10 @@ A small Linux desktop app for [WhatsApp Web](https://web.whatsapp.com), written 
 - **Desktop notifications** with name, message and photo. Opening one opens the chat.
 - **Start at login**, minimized to the tray (off by default, in the tray menu).
 - **One window**: starting the app again brings up the running one.
-- Links open in your default browser. Camera and microphone ask first.
+- **Right-click menus**: spelling suggestions, copy or save a photo, open a link in your browser or in a private window.
+- **Drag and drop** files into a chat.
+- **Stays logged in**, and never clears WhatsApp's saved messages and media by itself.
+- No permission pop-ups: WhatsApp Web may use the camera, microphone and notifications. No other site can. Screen sharing still asks which screen to share.
 - No telemetry, and no scripts are added to the WhatsApp page.
 
 ## Install
@@ -22,7 +25,7 @@ A small Linux desktop app for [WhatsApp Web](https://web.whatsapp.com), written 
 **Debian 13, Ubuntu 24.04+, Linux Mint 22+** (64-bit): download the `.deb` from [Releases](https://github.com/MobsLInep/whatsapp/releases), then:
 
 ```bash
-sudo apt install ./whatsapp_0.1.0_amd64.deb
+sudo apt install ./whatsapp_*_amd64.deb
 ```
 
 **From source, for your user only** (no root needed after the build tools):
@@ -46,7 +49,7 @@ GNOME has no tray of its own; Fedora and Arch users need the *AppIndicator* exte
 
 | What | Where |
 |---|---|
-| Session and cache (cache limited to 100 MB) | `~/.local/share/whatsapp` |
+| Session, messages and media | `~/.local/share/whatsapp` |
 | Settings | `~/.config/whatsapp/config` |
 
 ## How it works
@@ -57,6 +60,7 @@ The Rust program embeds the Chromium engine through [CEF](https://github.com/tau
 |---|---|
 | `src/browser.rs` | Window, navigation rules, permissions, downloads |
 | `src/notify.rs` | Notification look and click handling |
+| `src/links.rs` | Opening links, private windows |
 | `src/tray.rs` | Tray icon and menu |
 | `src/config.rs` | Settings, folders, start at login |
 | `src/util.rs` | URL, title and file name helpers |
@@ -65,6 +69,9 @@ The Rust program embeds the Chromium engine through [CEF](https://github.com/tau
 
 ## Known limits
 
+- WhatsApp itself logs out linked devices when the phone has been offline for about 14 days. No desktop app can prevent that.
+- The spelling dictionary is downloaded once from Google. Other Google services built into the engine are blocked.
+- The login is protected by your user account, not by the desktop keyring. Anyone who can read your files can use it.
 - Calls have not been tested yet.
 - Raising the window from a notification needs `dbus-daemon`. With `dbus-broker` (Fedora, Arch) the chat opens but the window stays in the tray.
 - Tested on Linux Mint 22.3 with XFCE on X11.

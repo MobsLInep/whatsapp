@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-22
+
+- Ctrl+R, Ctrl+Shift+R and F5 no longer reload the page.
+- Camera, microphone and other permissions are granted to WhatsApp Web without asking.
+- Media and login data are kept for good; the web cache grew from 100 MB to 2 GB.
+- Spell checking with suggestions in the right-click menu.
+- Links can be opened in the default browser or a private window from the right-click menu.
+
 ## 0.1.0 - 2026-12-22
 
 First release: WhatsApp Web in its own window, tray icon with unread state,

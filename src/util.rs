@@ -46,19 +46,20 @@ pub struct Key {
     pub alt: bool,
 }
 
-/// Shortcuts that would open Chromium's own UI (tabs, history, DevTools, …).
-/// Editing, find, zoom and reload keys, and WhatsApp's Ctrl+Alt ones, are not here.
+/// Shortcuts that would reload the page or open Chromium's own UI (tabs, history,
+/// DevTools, …). Editing, find and zoom keys, and WhatsApp's Ctrl+Alt ones, are not here.
 pub fn is_browser_shortcut(k: Key) -> bool {
+    const F5: i32 = 0x74;
     const F12: i32 = 0x7B;
-    if k.code == F12 {
+    if matches!(k.code, F5 | F12) {
         return true;
     }
     let Some(c) = u8::try_from(k.code).ok().map(char::from) else {
         return false;
     };
     match (k.ctrl, k.shift, k.alt) {
-        (true, false, false) => "TNWHJLKEOUDS".contains(c),
-        (true, true, false) => "TNWIJCBODAMP".contains(c),
+        (true, false, false) => "TNWHJLKEOUDSR".contains(c),
+        (true, true, false) => "TNWIJCBODAMPR".contains(c),
         (false, _, true) => "FED".contains(c),
         _ => false,
     }
@@ -153,8 +154,11 @@ mod tests {
         };
         assert!(is_browser_shortcut(key('T', true, false, false)));
         assert!(is_browser_shortcut(key('I', true, true, false)));
+        assert!(is_browser_shortcut(key('R', true, false, false)));
+        assert!(is_browser_shortcut(key('R', true, true, false)));
+        assert!(is_browser_shortcut(key('\u{74}', false, false, false)));
         assert!(!is_browser_shortcut(key('T', false, false, false)));
-        for c in ['A', 'B', 'C', 'F', 'I', 'P', 'R', 'V', 'X', 'Z'] {
+        for c in ['A', 'B', 'C', 'F', 'I', 'P', 'V', 'X', 'Z'] {
             assert!(!is_browser_shortcut(key(c, true, false, false)), "{c}");
         }
         assert!(!is_browser_shortcut(key('V', true, true, false)));

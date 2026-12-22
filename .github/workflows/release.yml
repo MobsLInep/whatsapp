@@ -10,7 +10,7 @@ jobs:
   deb:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - run: rustup toolchain install 1.96.0 --profile minimal && rustup default 1.96.0
       - run: mkdir -p .cef

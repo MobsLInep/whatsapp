@@ -1,19 +1,20 @@
 //! CEF host: one window showing WhatsApp Web, plus the policy around it.
 //! Everything except `post` runs on CEF's UI thread.
-use crate::{config, notify, tray, util};
+use crate::{config, links, notify, tray, util};
 use cef::*;
 use std::{
     cell::{Cell, RefCell},
     os::raw::c_int,
-    process::{Command, Stdio},
-    thread,
     time::{Duration, Instant},
 };
 
 /// Google endpoints Chromium contacts on its own. WhatsApp Web uses none of them.
-const BLOCKED_HOSTS: &str =
-    "MAP *.google.com ~NOTFOUND, MAP *.googleapis.com ~NOTFOUND, MAP *.gvt1.com ~NOTFOUND";
-const DISK_CACHE_BYTES: &str = "104857600";
+/// `redirector.gvt1.com` stays reachable: spelling dictionaries come from there.
+const BLOCKED_HOSTS: &str = "MAP *.google.com ~NOTFOUND, MAP *.googleapis.com ~NOTFOUND";
+/// The largest value the engine accepts, about 2 GB.
+const DISK_CACHE_BYTES: &str = "2147483647";
+const MENU_OPEN: c_int = sys::cef_menu_id_t::MENU_ID_USER_FIRST as c_int;
+const MENU_OPEN_PRIVATE: c_int = MENU_OPEN + 1;
 
 #[derive(Clone, Copy)]
 pub enum Cmd {
@@ -101,23 +102,6 @@ fn show(w: &Window) {
     w.activate();
 }
 
-fn open_external(url: &str) {
-    if !util::is_external_link(url) {
-        return;
-    }
-    match Command::new("xdg-open")
-        .arg(url)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-    {
-        // Reap the child without blocking the UI thread.
-        Ok(mut c) => drop(thread::spawn(move || c.wait())),
-        Err(e) => eprintln!("whatsapp: could not run xdg-open: {e}"),
-    }
-}
-
 fn text(s: Option<&CefString>) -> String {
     s.map(|s| s.to_string()).unwrap_or_default()
 }
@@ -145,18 +129,18 @@ wrap_display_handler! {
 wrap_permission_handler! {
     struct Permissions;
     impl PermissionHandler {
-        fn on_request_media_access_permission(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, requesting_origin: Option<&CefString>, _requested_permissions: u32, callback: Option<&mut MediaAccessCallback>) -> c_int {
-            if util::is_home(&text(requesting_origin), &util::home_url()) {
-                return 0; // Chromium asks the user
+        fn on_request_media_access_permission(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, requesting_origin: Option<&CefString>, requested_permissions: u32, callback: Option<&mut MediaAccessCallback>) -> c_int {
+            let trusted = util::is_home(&text(requesting_origin), &util::home_url());
+            let screen = MediaAccessPermissionTypes::DESKTOP_VIDEO_CAPTURE.get_raw() | MediaAccessPermissionTypes::DESKTOP_AUDIO_CAPTURE.get_raw();
+            if trusted && requested_permissions & screen != 0 {
+                return 0; // the user still has to pick which screen or window to share
             }
-            if let Some(cb) = callback { cb.cancel(); }
+            if let Some(cb) = callback { cb.cont(if trusted { requested_permissions } else { 0 }); }
             1
         }
         fn on_show_permission_prompt(&self, _browser: Option<&mut Browser>, _prompt_id: u64, requesting_origin: Option<&CefString>, _requested_permissions: u32, callback: Option<&mut PermissionPromptCallback>) -> c_int {
-            if util::is_home(&text(requesting_origin), &util::home_url()) {
-                return 0;
-            }
-            if let Some(cb) = callback { cb.cont(PermissionRequestResult::DENY); }
+            let trusted = util::is_home(&text(requesting_origin), &util::home_url());
+            if let Some(cb) = callback { cb.cont(if trusted { PermissionRequestResult::ACCEPT } else { PermissionRequestResult::DENY }); }
             1
         }
     }
@@ -182,11 +166,11 @@ wrap_request_handler! {
             if !is_main(frame) || util::is_home(&url, &util::home_url()) {
                 return 0;
             }
-            if user_gesture != 0 { open_external(&url); }
+            if user_gesture != 0 { links::open(&url); }
             1
         }
         fn on_open_urlfrom_tab(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, target_url: Option<&CefString>, _target_disposition: WindowOpenDisposition, user_gesture: c_int) -> c_int {
-            if user_gesture != 0 { open_external(&text(target_url)); }
+            if user_gesture != 0 { links::open(&text(target_url)); }
             1
         }
         fn on_render_process_terminated(&self, browser: Option<&mut Browser>, _status: TerminationStatus, _error_code: c_int, _error_string: Option<&CefString>) {
@@ -200,7 +184,7 @@ wrap_request_handler! {
 wrap_life_span_handler! {
     struct LifeSpan;
     impl LifeSpanHandler {
-        fn on_before_popup(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, _popup_id: c_int, target_url: Option<&CefString>, _target_frame_name: Option<&CefString>, _target_disposition: WindowOpenDisposition, user_gesture: c_int, _popup_features: Option<&PopupFeatures>, _window_info: Option<&mut WindowInfo>, _client: Option<&mut Option<Client>>, _settings: Option<&mut BrowserSettings>, _extra_info: Option<&mut Option<DictionaryValue>>, _no_javascript_access: Option<&mut c_int>) -> c_int { if user_gesture != 0 { open_external(&text(target_url)); }
+        fn on_before_popup(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, _popup_id: c_int, target_url: Option<&CefString>, _target_frame_name: Option<&CefString>, _target_disposition: WindowOpenDisposition, user_gesture: c_int, _popup_features: Option<&PopupFeatures>, _window_info: Option<&mut WindowInfo>, _client: Option<&mut Option<Client>>, _settings: Option<&mut BrowserSettings>, _extra_info: Option<&mut Option<DictionaryValue>>, _no_javascript_access: Option<&mut c_int>) -> c_int { if user_gesture != 0 { links::open(&text(target_url)); }
             1
         }
         fn on_after_created(&self, browser: Option<&mut Browser>) {
@@ -242,19 +226,42 @@ fn menu_entry_allowed(id: c_int) -> bool {
             | IDC_CONTENT_CONTEXT_COPYIMAGE
             | IDC_CONTENT_CONTEXT_SAVEIMAGEAS
             | IDC_CONTENT_CONTEXT_SAVEAVAS
-            | IDC_RELOAD
-    )
+            | IDC_CONTENT_CONTEXT_NO_SPELLING_SUGGESTIONS
+            | IDC_SPELLCHECK_ADD_TO_DICTIONARY
+    ) || (IDC_SPELLCHECK_SUGGESTION_0..IDC_SPELLCHECK_LANGUAGES_FIRST).contains(&id)
 }
 
 wrap_context_menu_handler! {
     struct ContextMenu;
     impl ContextMenuHandler {
-        /// Keep only the entries a messenger needs: edit, copy, save.
-        fn on_before_context_menu(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, _params: Option<&mut ContextMenuParams>, model: Option<&mut MenuModel>) {
-            let Some(m) = model else { return };
+        /// Keep only the entries a messenger needs (spelling, edit, copy, save) and add
+        /// the default browser for links.
+        fn on_before_context_menu(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, params: Option<&mut ContextMenuParams>, model: Option<&mut MenuModel>) {
+            let (Some(p), Some(m)) = (params, model) else { return };
+            let separator = |i| m.type_at(i) == MenuItemType::SEPARATOR;
             for i in (0..m.count()).rev() {
-                if !menu_entry_allowed(m.command_id_at(i)) { m.remove_at(i); }
+                if !separator(i) && !menu_entry_allowed(m.command_id_at(i)) { m.remove_at(i); }
             }
+            // Drop separators that no longer separate anything.
+            for i in (0..m.count()).rev() {
+                if separator(i) && (i == 0 || i + 1 == m.count() || separator(i - 1)) { m.remove_at(i); }
+            }
+            if util::is_external_link(&CefString::from(&p.link_url()).to_string()) {
+                if m.count() > 0 { m.insert_separator_at(0); }
+                if links::private_command().is_some() {
+                    m.insert_item_at(0, MENU_OPEN_PRIVATE, Some(&CefString::from("Open link in private window")));
+                }
+                m.insert_item_at(0, MENU_OPEN, Some(&CefString::from("Open link in browser")));
+            }
+        }
+        fn on_context_menu_command(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, params: Option<&mut ContextMenuParams>, command_id: c_int, _event_flags: EventFlags) -> c_int {
+            let url = params.map(|p| CefString::from(&p.link_url()).to_string()).unwrap_or_default();
+            match command_id {
+                MENU_OPEN => links::open(&url),
+                MENU_OPEN_PRIVATE => links::open_private(&url),
+                _ => return 0,
+            }
+            1
         }
     }
 }
@@ -363,20 +370,31 @@ wrap_browser_view_delegate! {
 
 // ------------------------------------------------------------ process
 
-/// Notifications are allowed for WhatsApp Web up front; the spellchecker is off
-/// because it downloads dictionaries from Google.
+/// WhatsApp Web gets every permission up front, so it never has to ask. Persistent
+/// storage stops the engine from evicting its data when the disk fills up.
 fn configure_profile(home: &str) {
+    use sys::cef_content_setting_types_t::*;
     let Some(ctx) = request_context_get_global_context() else {
         return;
     };
     let url = CefString::from(home);
-    ctx.set_content_setting(
-        Some(&url),
-        Some(&url),
-        ContentSettingTypes::from(sys::cef_content_setting_types_t::CEF_CONTENT_SETTING_TYPE_NOTIFICATIONS),
-        ContentSettingValues::from(sys::cef_content_setting_values_t::CEF_CONTENT_SETTING_VALUE_ALLOW),
-    );
-    set_pref(&ctx, "browser.enable_spellchecking", |v| v.set_bool(0));
+    for kind in [
+        CEF_CONTENT_SETTING_TYPE_NOTIFICATIONS,
+        CEF_CONTENT_SETTING_TYPE_MEDIASTREAM_MIC,
+        CEF_CONTENT_SETTING_TYPE_MEDIASTREAM_CAMERA,
+        CEF_CONTENT_SETTING_TYPE_PERSISTENT_STORAGE,
+        CEF_CONTENT_SETTING_TYPE_AUTOPLAY,
+        CEF_CONTENT_SETTING_TYPE_AUTOMATIC_DOWNLOADS,
+        CEF_CONTENT_SETTING_TYPE_CLIPBOARD_READ_WRITE,
+    ] {
+        ctx.set_content_setting(
+            Some(&url),
+            Some(&url),
+            ContentSettingTypes::from(kind),
+            ContentSettingValues::from(sys::cef_content_setting_values_t::CEF_CONTENT_SETTING_VALUE_ALLOW),
+        );
+    }
+    set_pref(&ctx, "browser.enable_spellchecking", |v| v.set_bool(1));
     // 5 = do not reopen last session's windows; we always create our own.
     set_pref(&ctx, "session.restore_on_startup", |v| v.set_int(5));
 }
@@ -424,7 +442,9 @@ wrap_app! {
             for s in ["disable-background-networking", "disable-component-update", "disable-domain-reliability", "disable-breakpad", "no-pings", "no-first-run"] {
                 cl.append_switch(Some(&CefString::from(s)));
             }
-            for (k, v) in [("host-resolver-rules", BLOCKED_HOSTS), ("disk-cache-size", DISK_CACHE_BYTES)] {
+            // "basic" keeps cookies readable when the desktop keyring is locked or missing,
+            // so the session is never lost to it.
+            for (k, v) in [("host-resolver-rules", BLOCKED_HOSTS), ("disk-cache-size", DISK_CACHE_BYTES), ("password-store", "basic")] {
                 cl.append_switch_with_value(Some(&CefString::from(k)), Some(&CefString::from(v)));
             }
         }

@@ -1,16 +1,21 @@
 <!doctype html>
 <!-- Local stand-in page for manual tests (build with the test-url feature). Never contacts WhatsApp. -->
-<meta charset="utf-8"><title>(3) WhatsApp</title>
-<h1>WhatsApp test page</h1>
-<p><a href="https://example.com/external" target="_blank">external link</a>
-<button id="mic">microphone</button></p>
-<pre id="log"></pre>
+<html lang="en"><meta charset="utf-8"><title>(3) WhatsApp</title>
+<style>body{margin:0;height:100vh}body>*{position:absolute}</style>
+<a style="left:20px;top:20px" href="https://example.com/external" target="_blank">external link</a>
+<button style="left:20px;top:60px" id="media">camera and microphone</button>
+<textarea style="left:20px;top:100px;width:300px;height:60px" id="text" spellcheck="true"></textarea>
+<img style="left:20px;top:200px" id="photo" width="96" height="96">
+<pre style="left:400px;top:20px" id="log"></pre>
 <script>
+const report = m => { document.getElementById("log").textContent += m + "\n"; fetch("/log?" + encodeURIComponent(m)); };
 const c = document.createElement("canvas"); c.width = c.height = 96;
 const g = c.getContext("2d"); g.fillStyle = "#c33"; g.fillRect(0, 0, 96, 96);
 const PHOTO = c.toDataURL();
-const report = m => { document.getElementById("log").textContent += m + "\n"; fetch("/log?" + encodeURIComponent(m)); };
+c.toBlob(b => { document.getElementById("photo").src = URL.createObjectURL(b); });
 report("permission=" + Notification.permission);
+report("remembered=" + localStorage.getItem("login")); localStorage.setItem("login", "yes");
+navigator.storage.persist().then(p => report("persistent storage=" + p));
 document.addEventListener("visibilitychange", () => {
   report("visibility=" + document.visibilityState);
   if (document.hidden) setTimeout(() => {
@@ -20,6 +25,12 @@ document.addEventListener("visibilitychange", () => {
     n.onerror = () => report("notification error");
   }, 1000);
 });
-document.getElementById("mic").onclick = () => navigator.mediaDevices.getUserMedia({ audio: true })
-  .then(s => { report("mic granted"); s.getTracks().forEach(t => t.stop()); }, e => report("mic " + e.name));
+document.getElementById("media").onclick = () => navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+  .then(s => { report("media granted"); s.getTracks().forEach(t => t.stop()); }, e => report("media " + e.name));
+document.getElementById("text").oninput = e => report("text=" + e.target.value);
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", async e => {
+  e.preventDefault();
+  for (const f of e.dataTransfer.files) report(`dropped ${f.name}: ${await f.text()}`);
+});
 </script>
