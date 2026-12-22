@@ -24,6 +24,7 @@ use zbus::{
 
 const SERVER: &str = "org.freedesktop.Notifications";
 const REMEMBER: usize = 256;
+const SHOW_MS: i32 = 3000;
 
 pub fn start() {
     thread::spawn(|| {
@@ -218,6 +219,8 @@ unsafe fn rewrite(message: *mut c_void) -> Option<*mut c_void> {
 fn plain((_, replaces, _, title, body, _, hints, timeout): Notification) -> Notification {
     let actions = vec!["default".into(), "Open".into()];
     let body = strip_address(&body).to_string();
+    // 0 means "until dismissed", which pages ask for on things like incoming calls.
+    let timeout = if timeout == 0 { 0 } else { SHOW_MS };
     (
         "WhatsApp".into(),
         replaces,
@@ -248,6 +251,25 @@ fn strip_address(body: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn duration_is_short_unless_sticky() {
+        let with = |t| {
+            (
+                String::new(),
+                0,
+                String::new(),
+                String::new(),
+                String::new(),
+                vec![],
+                HashMap::new(),
+                t,
+            )
+        };
+        assert_eq!(plain(with(-1)).7, SHOW_MS);
+        assert_eq!(plain(with(25_000)).7, SHOW_MS);
+        assert_eq!(plain(with(0)).7, 0);
+    }
 
     #[test]
     fn address_line_is_removed() {

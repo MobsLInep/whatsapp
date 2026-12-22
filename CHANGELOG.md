@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 - 2026-12-22
+
+- Notifications close after 3 seconds. Ones the page marks as sticky, such as calls, stay.
+
 ## 0.2.2 - 2026-12-22
 
 - Fixed typing: the letter "t" and the character "{" were swallowed.
