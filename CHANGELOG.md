@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 - 2026-12-22
+
+- Fixed typing: the letter "t" and the character "{" were swallowed.
+
 ## 0.2.1 - 2026-12-22
 
 - Fixed the window: it can be maximized, minimized and resized.

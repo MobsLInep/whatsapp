@@ -273,6 +273,8 @@ wrap_keyboard_handler! {
         /// so browser shortcuts are stopped here.
         fn on_pre_key_event(&self, _browser: Option<&mut Browser>, event: Option<&KeyEvent>, _os_event: Option<&mut sys::XEvent>, _is_keyboard_shortcut: Option<&mut c_int>) -> c_int {
             let Some(e) = event else { return 0 };
+            // Typed characters carry a character code, not a key code: 't' equals F5, '{' equals F12.
+            if e.type_ == KeyEventType::from(sys::cef_key_event_type_t::KEYEVENT_CHAR) { return 0; }
             let has = |f: sys::cef_event_flags_t| e.modifiers & f.0 != 0;
             let key = util::Key {
                 code: e.windows_key_code,
