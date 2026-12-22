@@ -1,0 +1,16 @@
+config,run,n_procs,pss_mb_mean
+cef-default,1,13,861
+cef-lowend,1,12,793
+cef-combined+lowend,1,12,850
+chromium159-app-default,1,18,553
+chromium159-app-lowend,1,19,653
+cef-default,2,13,875
+cef-lowend,2,12,840
+cef-combined+lowend,2,12,874
+chromium159-app-default,2,20,563
+chromium159-app-lowend,2,21,654
+cef-default,3,13,868
+cef-lowend,3,12,870
+cef-combined+lowend,3,12,847
+chromium159-app-default,3,23,674
+chromium159-app-lowend,3,23,652

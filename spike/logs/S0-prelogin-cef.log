@@ -1,0 +1,9 @@
+[       0ms] START pid=174169 cef_api_hash_ok
+[     147ms] CONTEXT_READY alloy=false url=https://web.whatsapp.com
+[     177ms] BROWSER_CREATED runtime_style=CEF_RUNTIME_STYLE_CHROME
+[     182ms] NAV main=true url=https://web.whatsapp.com gesture=1 redirect=0 allow
+MESA-LOADER: failed to open dri: /usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so: cannot open shared object file: Permission denied (search paths /usr/lib/x86_64-linux-gnu/gbm, suffix _gbm)
+[     934ms] TITLE <other title, len=12>
+[    3327ms] TITLE unread=0
+[    7814ms] LOAD_END main url=https://web.whatsapp.com status=200
+[    7815ms] TITLE unread=0

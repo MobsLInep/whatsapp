@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.MobsLInep.WhatsApp</id>
+  <name>WhatsApp</name>
+  <summary>Unofficial desktop client for WhatsApp Web</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.mobslinep">
+    <name>MobsLInep</name>
+  </developer>
+  <description>
+    <p>Shows the official WhatsApp Web in its own window and adds a tray icon, desktop notifications and start at login.</p>
+    <p>This is an independent project. It is not affiliated with, endorsed by, or supported by WhatsApp LLC or Meta Platforms, Inc.</p>
+  </description>
+  <launchable type="desktop-id">io.github.MobsLInep.WhatsApp.desktop</launchable>
+  <url type="homepage">https://github.com/MobsLInep/whatsapp</url>
+  <url type="bugtracker">https://github.com/MobsLInep/whatsapp/issues</url>
+  <url type="vcs-browser">https://github.com/MobsLInep/whatsapp</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+</component>

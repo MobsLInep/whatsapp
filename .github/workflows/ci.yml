@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  CEF_PATH: ${{ github.workspace }}/.cef
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build desktop-file-utils libnss3 libgbm1 libgtk-3-0t64 libasound2t64
+      - run: rustup toolchain install 1.96.0 --profile minimal --component rustfmt,clippy && rustup default 1.96.0
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cef
+            ~/.cargo/registry
+          key: cef-${{ hashFiles('Cargo.lock') }}
+      - run: mkdir -p .cef
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: desktop-file-validate packaging/*.desktop

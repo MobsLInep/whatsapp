@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsApp
+GenericName=Messaging client
+Comment=Unofficial desktop client for WhatsApp Web
+Exec=whatsapp
+Icon=io.github.MobsLInep.WhatsApp
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=chat;messages;calls;
+StartupWMClass=io.github.MobsLInep.WhatsApp
+X-GNOME-UsesNotifications=true

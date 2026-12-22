@@ -1,0 +1,7 @@
+# Ubuntu 24.04+ restricts user namespaces, which Chromium's sandbox needs.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile whatsapp-unofficial /opt/whatsapp/whatsapp flags=(unconfined) {
+  userns,
+}

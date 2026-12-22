@@ -1,0 +1,10 @@
+target/
+dist/
+__pycache__/
+.venv/
+*.local.*
+
+# never commit browser profiles, raw net-logs, or anything that may contain session data
+profile*/
+*.netlog.json
+spike/logs/raw/

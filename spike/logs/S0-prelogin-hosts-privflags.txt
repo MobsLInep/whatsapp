@@ -1,0 +1,8 @@
+     6  http://clients2.google.com
+     7  https://redirector.gvt1.com
+     6  https://rr3---sn-gwpa-g2ge.gvt1.com
+   137  https://static.whatsapp.net
+     7  https://update.googleapis.com
+    58  https://web.whatsapp.com
+    13  https://www.google.com
+     6  wss://web.whatsapp.com

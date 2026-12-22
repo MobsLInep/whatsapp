@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Spike fixture (our own local page, NOT WhatsApp): reports engine capabilities via document.title. -->
+<meta charset="utf-8"><title>CAPS:pending</title>
+<script>
+(async () => {
+  const c = {};
+  c.rtcpc = typeof RTCPeerConnection === "function";
+  c.gum = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  c.gdm = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+  c.notif = typeof Notification === "function";
+  c.scriptTransform = typeof RTCRtpScriptTransform === "function";
+  c.encodedStreams = !!(window.RTCRtpSender && RTCRtpSender.prototype.createEncodedStreams);
+  try {
+    const v = RTCRtpSender.getCapabilities("video").codecs.map(x => x.mimeType.split("/")[1]);
+    const a = RTCRtpSender.getCapabilities("audio").codecs.map(x => x.mimeType.split("/")[1]);
+    c.vcodecs = [...new Set(v)].filter(x => !/rtx|red|ulpfec|flexfec/i.test(x)).join("+");
+    c.acodecs = [...new Set(a)].filter(x => /opus|g722|pcm/i.test(x)).join("+");
+  } catch (e) { c.vcodecs = "ERR"; c.acodecs = "ERR"; }
+  document.title = "CAPS:" + Object.entries(c).map(([k, v]) => k + "=" + v).join(",");
+})();
+</script>
+<p>capability probe</p>

@@ -1,0 +1,9 @@
+[package]
+name = "spike-cef"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+cef = "=158.1.1"

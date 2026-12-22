@@ -1,0 +1,8 @@
+config,t,n_procs,pss_mb,cpu_pct
+default,10,12,984,2.8
+in-process-gpu,10,10,956,2.4
+renderer-limit-1,10,11,976,2.4
+low-end-mode,10,10,658,1.2
+no-spare-renderer,10,11,984,2.4
+combined,10,9,837,2.2
+combined+low-end,10,9,819,2.4

@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Local stand-in page for manual tests (build with the test-url feature). Never contacts WhatsApp. -->
+<meta charset="utf-8"><title>(3) WhatsApp</title>
+<h1>WhatsApp test page</h1>
+<p><a href="https://example.com/external" target="_blank">external link</a>
+<button id="mic">microphone</button></p>
+<pre id="log"></pre>
+<script>
+const c = document.createElement("canvas"); c.width = c.height = 96;
+const g = c.getContext("2d"); g.fillStyle = "#c33"; g.fillRect(0, 0, 96, 96);
+const PHOTO = c.toDataURL();
+const report = m => { document.getElementById("log").textContent += m + "\n"; fetch("/log?" + encodeURIComponent(m)); };
+report("permission=" + Notification.permission);
+document.addEventListener("visibilitychange", () => {
+  report("visibility=" + document.visibilityState);
+  if (document.hidden) setTimeout(() => {
+    const n = new Notification("Test sender", { body: "Test message", icon: PHOTO });
+    n.onshow = () => report("notification shown");
+    n.onclick = () => { report("notification clicked"); window.focus(); };
+    n.onerror = () => report("notification error");
+  }, 1000);
+});
+document.getElementById("mic").onclick = () => navigator.mediaDevices.getUserMedia({ audio: true })
+  .then(s => { report("mic granted"); s.getTracks().forEach(t => t.stop()); }, e => report("mic " + e.name));
+</script>
