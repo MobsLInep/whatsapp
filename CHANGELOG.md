@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-22
+
+- Fixed the window: it can be maximized, minimized and resized.
+
 ## 0.2.0 - 2026-12-22
 
 - Ctrl+R, Ctrl+Shift+R and F5 no longer reload the page.

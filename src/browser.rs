@@ -341,6 +341,10 @@ wrap_window_delegate! {
             UI.with(|u| *u.window.borrow_mut() = None);
             *self.view.borrow_mut() = None;
         }
+        // cef-rs answers "no" to these unless told otherwise.
+        fn can_resize(&self, _window: Option<&mut Window>) -> c_int { 1 }
+        fn can_maximize(&self, _window: Option<&mut Window>) -> c_int { 1 }
+        fn can_minimize(&self, _window: Option<&mut Window>) -> c_int { 1 }
         fn can_close(&self, window: Option<&mut Window>) -> c_int {
             let quitting = UI.with(|u| u.quitting.get());
             if !quitting && tray::online() && config::close_to_tray() {
