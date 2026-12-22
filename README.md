@@ -2,7 +2,7 @@
 
 # WhatsApp for Linux
 
-[![CI](https://github.com/MobsLInep/whatsapp/actions/workflows/ci.yml/badge.svg)](https://github.com/MobsLInep/whatsapp/actions/workflows/ci.yml)
+[![CI](https://github.com/MobsLInep/whatsapp-linux-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/MobsLInep/whatsapp-linux-rust/actions/workflows/ci.yml)
 
 A small Linux desktop app for [WhatsApp Web](https://web.whatsapp.com), written in Rust.
 
@@ -22,7 +22,7 @@ A small Linux desktop app for [WhatsApp Web](https://web.whatsapp.com), written 
 
 ## Install
 
-**Debian 13, Ubuntu 24.04+, Linux Mint 22+** (64-bit): download the `.deb` from [Releases](https://github.com/MobsLInep/whatsapp/releases), then:
+**Debian 13, Ubuntu 24.04+, Linux Mint 22+** (64-bit): download the `.deb` from [Releases](https://github.com/MobsLInep/whatsapp-linux-rust/releases), then:
 
 ```bash
 sudo apt install ./whatsapp_*_amd64.deb
@@ -32,7 +32,7 @@ sudo apt install ./whatsapp_*_amd64.deb
 
 ```bash
 sudo apt install build-essential cmake ninja-build
-git clone https://github.com/MobsLInep/whatsapp && cd whatsapp
+git clone https://github.com/MobsLInep/whatsapp-linux-rust && cd whatsapp-linux-rust
 scripts/package.sh --no-deb
 scripts/install.sh
 ```

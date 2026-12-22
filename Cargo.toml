@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.95"
 description = "Unofficial Linux desktop client for WhatsApp Web"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/MobsLInep/whatsapp"
+repository = "https://github.com/MobsLInep/whatsapp-linux-rust"
 publish = false
 
 [workspace]

@@ -13,9 +13,9 @@
     <p>This is an independent project. It is not affiliated with, endorsed by, or supported by WhatsApp LLC or Meta Platforms, Inc.</p>
   </description>
   <launchable type="desktop-id">io.github.MobsLInep.WhatsApp.desktop</launchable>
-  <url type="homepage">https://github.com/MobsLInep/whatsapp</url>
-  <url type="bugtracker">https://github.com/MobsLInep/whatsapp/issues</url>
-  <url type="vcs-browser">https://github.com/MobsLInep/whatsapp</url>
+  <url type="homepage">https://github.com/MobsLInep/whatsapp-linux-rust</url>
+  <url type="bugtracker">https://github.com/MobsLInep/whatsapp-linux-rust/issues</url>
+  <url type="vcs-browser">https://github.com/MobsLInep/whatsapp-linux-rust</url>
   <content_rating type="oars-1.1">
     <content_attribute id="social-chat">intense</content_attribute>
     <content_attribute id="social-audio">intense</content_attribute>

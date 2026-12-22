@@ -45,7 +45,7 @@ Installed-Size: $(du -sk "$ROOT/opt" | cut -f1)
 Depends: libc6 (>= 2.39), libnss3, libgbm1, libasound2t64 | libasound2, libatk-bridge2.0-0t64 | libatk-bridge2.0-0, libcups2t64 | libcups2, libgtk-3-0t64 | libgtk-3-0, libxkbcommon0, libxcomposite1, libxdamage1, libxrandr2, libdbus-1-3, xdg-utils
 Section: net
 Priority: optional
-Homepage: https://github.com/MobsLInep/whatsapp
+Homepage: https://github.com/MobsLInep/whatsapp-linux-rust
 Description: Unofficial desktop client for WhatsApp Web
  Shows the official WhatsApp Web in its own window and adds a tray icon,
  desktop notifications and start at login. Not affiliated with WhatsApp or Meta.

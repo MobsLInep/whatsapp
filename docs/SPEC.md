@@ -1297,7 +1297,7 @@ sudo pacman -S --needed base-devel pkgconf cmake ninja gtk4 libadwaita dbus \
   libxcomposite libxdamage libxrandr xdg-desktop-portal noto-fonts-emoji
 
 # all
-git clone https://github.com/MobsLInep/whatsapp && cd whatsapp
+git clone https://github.com/MobsLInep/whatsapp-linux-rust && cd whatsapp-linux-rust
 cargo build --release --locked
 cargo run --release -p whatsapp               # dev run; profile under ~/.local/share/whatsapp
 cargo test --workspace                       # unit + integration (needs weston or Xvfb for integration)
