@@ -7,6 +7,8 @@ ID=io.github.MobsLInep.WhatsApp
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 APP=dist/whatsapp
 
+CEF_PATH=$(engine/fetch.sh)
+export CEF_PATH
 cargo build --release --locked
 
 rm -rf "$APP"

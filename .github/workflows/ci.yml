@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  CEF_PATH: ${{ github.workspace }}/.cef
+  WHATSAPP_ENGINE_DIR: ${{ github.workspace }}/.engine
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -17,10 +17,10 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: |
-            .cef
+            .engine/*.tar.bz2
             ~/.cargo/registry
-          key: cef-${{ hashFiles('Cargo.lock') }}
-      - run: mkdir -p .cef
+          key: engine-${{ hashFiles('Cargo.lock', 'engine/SHA256') }}
+      - run: echo "CEF_PATH=$(engine/fetch.sh)" >> "$GITHUB_ENV"
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked

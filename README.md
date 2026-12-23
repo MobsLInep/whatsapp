@@ -37,7 +37,7 @@ scripts/package.sh --no-deb
 scripts/install.sh
 ```
 
-You need [Rust](https://rustup.rs) 1.95 or newer. The first build downloads the web engine (several hundred MB). Set `CEF_PATH` to a folder to keep it between builds.
+You need [Rust](https://rustup.rs) 1.95 or newer. The first build downloads the web engine (164 MB) to `~/.cache/whatsapp-engine`.
 
 To remove it: `sudo apt remove whatsapp`, or `scripts/install.sh --uninstall`.
 
@@ -66,6 +66,10 @@ The Rust program embeds the Chromium engine through [CEF](https://github.com/tau
 | `src/util.rs` | URL, title and file name helpers |
 
 [`docs/SPEC.md`](docs/SPEC.md) is the original design plan and [`spike/`](spike/) the engine comparison behind it.
+
+The engine is [compiled from the official CEF source](engine/build.sh) on GitHub, because the ready-made builds cannot play the H.264 video and AAC sound that WhatsApp uses for GIFs, videos and status updates. `engine/SHA256` pins the exact file.
+
+H.264 and AAC are covered by patents in some countries. If you distribute this app, check whether you need a licence.
 
 ## Known limits
 

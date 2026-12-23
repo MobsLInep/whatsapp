@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 - 2026-12-23
+
+- GIFs, videos and video status updates play, and GIFs can be sent: the web engine is now
+  built from source with H.264 and AAC (see `engine/`).
+
 ## 0.2.3 - 2026-12-22
 
 - Notifications close after 3 seconds. Ones the page marks as sticky, such as calls, stay.
