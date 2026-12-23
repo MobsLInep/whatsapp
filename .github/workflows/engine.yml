@@ -1,0 +1,142 @@
+name: Engine
+run-name: Build the web engine
+
+# Compiles engine/VERSION from source, by hand: Actions > Engine > Run workflow.
+# See engine/build.sh. If a job fails, "Re-run failed jobs" continues from the
+# tree of the job before it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # delete a build tree once the next job has replaced it
+
+concurrency: engine
+
+jobs:
+  build-1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 1, PREVIOUS: 0 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: &steps
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: engine/build.sh prepare
+      - if: env.PART == '1'
+        run: engine/build.sh fetch
+      - if: env.PART != '1'
+        uses: actions/download-artifact@v8
+        with:
+          name: tree-${{ env.PREVIOUS }}
+          path: ${{ runner.temp }}/state
+      - if: env.PART != '1'
+        run: engine/build.sh restore
+      - id: build
+        run: engine/build.sh build
+      - if: steps.build.outputs.status == 'finished'
+        run: engine/build.sh distrib
+      - if: steps.build.outputs.status == 'finished'
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 90
+      - if: steps.build.outputs.status == 'running'
+        run: engine/build.sh save
+      - if: steps.build.outputs.status == 'running'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tree-${{ env.PART }}
+          path: ${{ runner.temp }}/state/
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.build.outputs.status == 'running' && env.PART != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=tree-$PREVIOUS" --jq '.artifacts[].id' |
+            xargs -r -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
+
+  build-2:
+    needs: build-1
+    if: needs.build-1.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 2, PREVIOUS: 1 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  build-3:
+    needs: build-2
+    if: needs.build-2.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 3, PREVIOUS: 2 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  build-4:
+    needs: build-3
+    if: needs.build-3.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 4, PREVIOUS: 3 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  build-5:
+    needs: build-4
+    if: needs.build-4.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 5, PREVIOUS: 4 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  build-6:
+    needs: build-5
+    if: needs.build-5.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 6, PREVIOUS: 5 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  build-7:
+    needs: build-6
+    if: needs.build-6.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 7, PREVIOUS: 6 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  build-8:
+    needs: build-7
+    if: needs.build-7.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { PART: 8, PREVIOUS: 7 }
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps: *steps
+
+  unfinished:
+    needs: build-8
+    if: needs.build-8.outputs.status == 'running'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "::error::Not done after 8 jobs; add more to this workflow." && exit 1
