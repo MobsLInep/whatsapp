@@ -1,0 +1,33 @@
+name: Engine release
+run-name: Publish the engine of run ${{ inputs.run }}
+
+# Publishes the engine that a finished run of engine.yml built, for
+# engine/fetch.sh to download. The file never leaves GitHub on the way.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Id of the Engine run
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+        run: |
+          version=$(tr -d '[:space:]' < engine/VERSION)
+          gh run download "$RUN" -n engine -D dist
+          (cd dist && sha256sum -c ./*.sha256)
+          gh release create "engine-${version%%+*}" dist/* --latest=false --title "Web engine ${version%%+*}" --notes "Part of the app's build, not something to install.
+
+          CEF $version, built from the official sources with H.264 and AAC by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN.
+
+          H.264 and AAC are covered by patents in some countries. Whoever distributes these files is responsible for any licences that apply."
